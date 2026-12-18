@@ -40,7 +40,7 @@ body.dark .auth-brand h1{color:#f1f5f9}
 .divider{text-align:center;color:var(--muted);font-size:12px;margin:12px 0}
 </style></head><body>
 
-<div id="authScreen" class="hidden">
+<div id="authScreen">
   <div class="auth-brand">
     <h1>🎓 ITI Study साथी</h1>
     <div class="muted">Online Gmail Backup + Offline Study</div>
@@ -100,14 +100,27 @@ body.dark .auth-brand h1{color:#f1f5f9}
 </div>
 
 <script>
+function safeJson(key, fallback) {
+  try {
+    var raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    var val = JSON.parse(raw);
+    return val === null || val === undefined ? fallback : val;
+  } catch (e) {
+    return fallback;
+  }
+}
+
 const subjects=[['Trade Theory','📘'],['Trade Practical','🔧'],['Workshop Calculation & Science','🧮'],['Engineering Drawing','📐'],['Employability Skills','🎓']];
-let notes=JSON.parse(localStorage.getItem('iti_notes')||'[]');
-let pdfs=JSON.parse(localStorage.getItem('iti_pdfs')||'[]');
+let notes=safeJson('iti_notes',[]);
+if(!Array.isArray(notes))notes=[];
+let pdfs=safeJson('iti_pdfs',[]);
+if(!Array.isArray(pdfs))pdfs=[];
 const defaultSettings={name:'Student',trade:'MECHANIC DIESEL • FIRST YEAR',dark:false,fontSize:'normal'};
-let settings=Object.assign({},defaultSettings,JSON.parse(localStorage.getItem('iti_settings')||'{}'));
-let account=JSON.parse(localStorage.getItem('iti_account')||'null');
-let session=JSON.parse(localStorage.getItem('iti_session')||'null');
-let googleUser=JSON.parse(localStorage.getItem('iti_google_user')||'null');
+let settings=Object.assign({},defaultSettings,safeJson('iti_settings',{}));
+let account=safeJson('iti_account',null);
+let session=safeJson('iti_session',null);
+let googleUser=safeJson('iti_google_user',null);
 let authMode='signup';
 let selected=subjects[0][0];
 let selectedPdfCategory=subjects[0][0];
@@ -122,14 +135,14 @@ function startGoogleLogin(){
   }
 }
 function onGoogleSignInSuccess(email,name,uid){
-  googleUser={email,name,uid};
-  localStorage.setItem('iti_google_user',JSON.stringify(googleUser));
+  googleUser={email:email||'',name:name||'Student',uid:uid||''};
+  try{localStorage.setItem('iti_google_user',JSON.stringify(googleUser));}catch(e){}
   if(name&&(!settings.name||settings.name==='Student')){
     settings.name=name;
     saveSettingsObj();
   }
-  session={mode:'google',id:email,name:settings.name||name};
-  localStorage.setItem('iti_session',JSON.stringify(session));
+  session={mode:'google',id:email||'',name:settings.name||name||'Student'};
+  try{localStorage.setItem('iti_session',JSON.stringify(session));}catch(e){}
   showAppShell();
 }
 function onGoogleError(msg){
@@ -138,8 +151,10 @@ function onGoogleError(msg){
 }
 function onGoogleSignOut(){
   googleUser=null;
-  localStorage.removeItem('iti_google_user');
-  localStorage.removeItem('iti_session');
+  try{
+    localStorage.removeItem('iti_google_user');
+    localStorage.removeItem('iti_session');
+  }catch(e){}
   session=null;
   showAuthScreen('signup');
 }
@@ -214,12 +229,12 @@ function submitAuth(){
     const trade=document.getElementById('auTrade').value.trim()||defaultSettings.trade;
     if(!name){showAuthError('Apna poora naam likho.');return;}
     account={name,id,trade,pass};
-    localStorage.setItem('iti_account',JSON.stringify(account));
+    try{localStorage.setItem('iti_account',JSON.stringify(account));}catch(e){}
     settings.name=name;
     settings.trade=trade;
     saveSettingsObj();
     session={mode:'user',id,name};
-    localStorage.setItem('iti_session',JSON.stringify(session));
+    try{localStorage.setItem('iti_session',JSON.stringify(session));}catch(e){}
     showAppShell();
   }else{
     if(!account){showAuthError('Abhi koi offline account nahi hai. Pehle Sign Up karo.');return;}
@@ -228,13 +243,13 @@ function submitAuth(){
     settings.trade=account.trade||defaultSettings.trade;
     saveSettingsObj();
     session={mode:'user',id:account.id,name:account.name};
-    localStorage.setItem('iti_session',JSON.stringify(session));
+    try{localStorage.setItem('iti_session',JSON.stringify(session));}catch(e){}
     showAppShell();
   }
 }
 function skipAuth(){
   session={mode:'guest',id:'',name:settings.name||'Student'};
-  localStorage.setItem('iti_session',JSON.stringify(session));
+  try{localStorage.setItem('iti_session',JSON.stringify(session));}catch(e){}
   showAppShell();
 }
 function logoutAccount(){
@@ -242,7 +257,7 @@ function logoutAccount(){
   if(googleUser&&window.Android&&Android.googleSignOut){
     Android.googleSignOut();
   }else{
-    localStorage.removeItem('iti_session');
+    try{localStorage.removeItem('iti_session');}catch(e){}
     session=null;
     showAuthScreen(account?'login':'signup');
   }
@@ -252,23 +267,29 @@ function applySettings(){
   document.body.classList.toggle('dark',!!settings.dark);
   document.body.classList.toggle('fs-small',settings.fontSize==='small');
   document.body.classList.toggle('fs-large',settings.fontSize==='large');
-  document.getElementById('welcomeText').textContent='Welcome, '+(settings.name||'Student')+'!';
-  document.getElementById('tradeLabel').textContent=settings.trade||defaultSettings.trade;
-  const badge=document.getElementById('syncBadge');
+  var wt=document.getElementById('welcomeText');
+  if(wt)wt.textContent='Welcome, '+(settings.name||'Student')+'!';
+  var tl=document.getElementById('tradeLabel');
+  if(tl)tl.textContent=settings.trade||defaultSettings.trade;
+  var badge=document.getElementById('syncBadge');
   if(badge)badge.textContent=googleUser?('☁️ '+googleUser.email):'Offline mode • Local storage';
 }
 function saveSettingsObj(){
-  localStorage.setItem('iti_settings',JSON.stringify(settings));
+  try{localStorage.setItem('iti_settings',JSON.stringify(settings));}catch(e){}
   applySettings();
 }
 function persist(){
-  localStorage.setItem('iti_notes',JSON.stringify(notes));
-  localStorage.setItem('iti_pdfs',JSON.stringify(pdfs));
+  try{
+    localStorage.setItem('iti_notes',JSON.stringify(notes));
+    localStorage.setItem('iti_pdfs',JSON.stringify(pdfs));
+  }catch(e){}
   updateCounts();
 }
 function updateCounts(){
-  document.getElementById('noteCount').textContent=notes.length;
-  document.getElementById('pdfCount').textContent=pdfs.length;
+  var nc=document.getElementById('noteCount');
+  var pc=document.getElementById('pdfCount');
+  if(nc)nc.textContent=notes.length;
+  if(pc)pc.textContent=pdfs.length;
 }
 function pdfCard(p,i){
   return `<div class="card"><b>📕 ${escapeHtml(p.name)}</b><div class="muted">${escapeHtml(p.subject)}</div><button class="primary" style="margin-top:9px" onclick="openPdf(${i})">Open PDF</button> <button onclick="removePdf(${i})">Remove</button></div>`;
@@ -279,6 +300,7 @@ function show(tab){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
   document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeTab));
   const v=document.getElementById('view');
+  if(!v)return;
   if(tab==='home'){
     v.innerHTML='<h2>Study Dashboard</h2><input id="search" placeholder="Search subjects and notes..." oninput="searchAll(this.value)"><div id="homeContent">'+homeContentHtml()+'</div>';
   }
@@ -344,16 +366,4 @@ function show(tab){
     </div>
     <div class="card">
       <h3>About App</h3>
-      <div class="muted" style="line-height:1.8;margin-top:6px">
-        <b>ITI Study साथी</b> • Version 1.0<br>
-        <b>Developer:</b> Vivek Thakur<br>
-        <b>Institute:</b> Government ITI Teghra<br>
-        <b>Contact:</b> <a href="mailto:Vivekbju3336@gmail.com">Vivekbju3336@gmail.com</a><br>
-        Your online & offline study companion.
-      </div>
-    </div>`;
-  }
-}
-function openPdfCategory(subjectName){
-  selectedPdfCategory=subjectName;
-  s
+      
