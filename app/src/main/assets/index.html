@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b4b"><title>ITI Study साथी</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17243a;font-family:Arial,'Noto Sans Devanagari',sans-serif}
+header{background:#142b4b;color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+h1{font-size:24px;margin:0 0 5px}.sub{color:#c9d7eb;font-size:13px}
+.stats{display:flex;gap:9px;margin-top:18px}.stat{background:#ffffff20;border-radius:12px;padding:10px;flex:1}.stat b{display:block;font-size:21px}
+main{padding:16px 14px 90px}.tabs{display:flex;gap:6px;margin-bottom:16px;overflow:auto}.tabs button{flex:1;min-width:66px}
+button{border:0;border-radius:10px;padding:11px 12px;background:#e5ebf5;color:#21334e;font-weight:600}
+button.primary,.tabs button.active{background:#2468c7;color:white}
+.card{background:white;border:1px solid #e3e9f2;border-radius:14px;padding:14px;margin:9px 0}
+.item{display:flex;align-items:center;gap:12px}.ico{font-size:24px;width:34px}.muted{font-size:12px;color:#718096;margin-top:4px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:10px;margin:6px 0 12px;font:inherit;background:white}
+textarea{min-height:110px;resize:vertical}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e1e7ef;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+.bottom button{background:transparent;padding:7px;font-size:12px}.empty{text-align:center;padding:24px;color:#718096}
+h2{font-size:19px;margin:10px 0}h3{font-size:15px;margin:0}
+a{color:#2468c7;word-break:break-all}
+</style></head><body>
+<header><h1>🎓 ITI Study साथी</h1><div class="sub">MECHANIC DIESEL • FIRST YEAR</div><div style="margin-top:18px;font-size:21px;font-weight:bold">Welcome, Student!</div><div class="sub">Your personal study library</div>
+<div class="stats"><div class="stat"><b id="noteCount">0</b><span class="sub">My Notes</span></div><div class="stat"><b>5</b><span class="sub">Subjects</span></div><div class="stat"><b id="pdfCount">0</b><span class="sub">PDFs added</span></div></div></header>
+<main><div class="tabs">
+<button class="active" data-tab="home" onclick="show('home')">Home</button><button data-tab="subjects" onclick="show('subjects')">Subjects</button><button data-tab="notes" onclick="show('notes')">Notes</button><button data-tab="pdfs" onclick="show('pdfs')">PDFs</button>
+</div><section id="view"></section></main>
+<nav class="bottom"><button onclick="show('home')">⌂<br>Home</button><button onclick="show('subjects')">▤<br>Subjects</button><button onclick="show('notes')">✎<br>Notes</button><button onclick="show('pdfs')">▣<br>PDFs</button></nav>
+<script>
+const subjects=[['Trade Theory','📘'],['Trade Practical','🔧'],['Workshop Calculation & Science','🧮'],['Engineering Drawing','📐'],['Employability Skills','🎓']];
+let notes=JSON.parse(localStorage.getItem('iti_notes')||'[]');
+let pdfs=JSON.parse(localStorage.getItem('iti_pdfs')||'[]');
+let selected=subjects[0][0];
+let currentTab='home';
+function persist(){localStorage.setItem('iti_notes',JSON.stringify(notes));localStorage.setItem('iti_pdfs',JSON.stringify(pdfs));updateCounts()}
+function updateCounts(){document.getElementById('noteCount').textContent=notes.length;document.getElementById('pdfCount').textContent=pdfs.length}
+function show(tab){
+ currentTab=tab;
+ const activeTab=tab==='subjectDetail'?'subjects':tab;
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+ const v=document.getElementById('view');
+ if(tab==='home'){v.innerHTML='<h2>Study Dashboard</h2><input id="search" placeholder="Search subjects and notes..." oninput="searchAll(this.value)"><div id="homeContent">'+homeContentHtml()+'</div>'}
+ if(tab==='subjects'){v.innerHTML='<h2>My Subjects</h2>'+subjects.map(s=>`<div class="card item" onclick="selected='${s[0]}';show('subjectDetail')"><span class="ico">${s[1]}</span><div><h3>${s[0]}</h3><div class="muted">${notes.filter(n=>n.subject===s[0]).length} notes added</div></div></div>`).join('')}
+ if(tab==='subjectDetail'){v.innerHTML=`<h2>${escapeHtml(selected)}</h2><p class="muted">Subject library</p><button class="primary" onclick="show('notes')">Add notes</button><h3 style="margin-top:18px">Saved notes</h3>`+(notes.filter(n=>n.subject===selected).map(noteCard).join('')||'<div class="card empty">No notes in this subject yet.</div>')}
+ if(tab==='notes'){v.innerHTML='<h2>My Notes</h2><div class="card"><h3>Create a new note</h3><label>Choose subject</label><select id="ns">'+subjects.map(s=>`<option ${s[0]===selected?'selected':''}>${s[0]}</option>`).join('')+'</select><input id="nt" placeholder="Note title"><textarea id="nb" placeholder="Write your notes here..."></textarea><button class="primary" style="width:100%" onclick="saveNote()">Save Note</button></div><h3>Saved Notes ('+notes.length+')</h3>'+(notes.length?notes.map(noteCard).join(''):'<div class="card empty">📝<br>No notes yet<br><small>Your notes will appear here.</small></div>')}
+ if(tab==='pdfs'){v.innerHTML='<h2>PDF Library</h2><div class="card empty">📄<br>Your PDF collection<br><small>Add your own PDF files below.</small><br><br><button class="primary" onclick="pickPdf()">＋ Add PDF</button></div><h3>PDF Categories</h3>'+subjects.map(s=>`<div class="card item"><span class="ico">📁</span><div><h3>${s[0]}</h3><div class="muted">${pdfs.filter(p=>p.subject===s[0]).length} files</div></div></div>`).join('')+pdfs.map((p,i)=>`<div class="card"><b>📕 ${escapeHtml(p.name)}</b><div class="muted">${escapeHtml(p.subject)}</div><button style="margin-top:9px" onclick="openPdf(${i})">Open PDF</button> <button onclick="removePdf(${i})">Remove</button></div>`).join('')}
+}
+function homeContentHtml(){return '<h3>My Subjects</h3>'+subjects.map(s=>`<div class="card item" onclick="selected='${s[0]}';show('subjectDetail')"><span class="ico">${s[1]}</span><div><h3>${s[0]}</h3><div class="muted">Open subject library</div></div></div>`).join('')+'<button class="primary" style="width:100%;margin-top:8px" onclick="show(\'notes\')">＋ Add New Note</button>'}
+function noteCard(n){return `<div class="card"><h3>${escapeHtml(n.title)}</h3><div class="muted">${escapeHtml(n.subject)}</div><p>${escapeHtml(n.body).replace(/\n/g,'<br>')}</p><button onclick="deleteNote('${n.id}')">Delete</button></div>`}
+function saveNote(){let subject=document.getElementById('ns').value,title=document.getElementById('nt').value.trim(),body=document.getElementById('nb').value.trim();if(!title||!body){alert('Please enter note title and content.');return}notes.unshift({id:String(Date.now()),subject,title,body});persist();show('notes')}
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);persist();show(currentTab==='subjectDetail'?'subjectDetail':'notes')}
+function pickPdf(){if(window.Android&&Android.choosePdf)Android.choosePdf();else alert('PDF picker works in the Android app.')}
+function addPdfFromAndroid(name,uri){let s=prompt('Subject name (optional):',selected)||selected;pdfs.unshift({name,uri,subject:s});persist();show('pdfs')}
+function openPdf(i){let p=pdfs[i];if(!p||!p.uri)return;if(window.Android&&Android.openPdf)Android.openPdf(p.uri);else window.open(p.uri,'_blank')}
+function removePdf(i){pdfs.splice(i,1);persist();show('pdfs')}
+function searchAll(q){let box=document.getElementById('homeContent');if(!box)return;let x=q.trim().toLowerCase();if(!x){box.innerHTML=homeContentHtml();return}let results=notes.filter(n=>(n.title+' '+n.body+' '+n.subject).toLowerCase().includes(x));box.innerHTML='<h3>Search Results ('+results.length+')</h3>'+(results.length?results.map(noteCard).join(''):'<div class="card empty">No matching notes found.</div>')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function handleBack(){if(currentTab!=='home'){show('home');return 'handled'}return 'exit'}
+function goHome(){show('home')}
+updateCounts();show('home');
+</script></body></html>
