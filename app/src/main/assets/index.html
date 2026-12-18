@@ -14,6 +14,7 @@ main{padding:16px 14px 115px}.tabs{display:flex;gap:6px;margin-bottom:16px;overf
 button{border:0;border-radius:10px;padding:11px 12px;background:var(--btn);color:var(--btntext);font-weight:600}
 button.primary,.tabs button.active{background:var(--accent);color:white}
 button.danger{background:#dc2626;color:white}
+button.google{background:#ffffff;color:#1f2937;border:1px solid #d1d5db;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:9px 0}
 .card.clickable{cursor:pointer}
 .item{display:flex;align-items:center;gap:12px}.ico{font-size:24px;width:34px;text-align:center}.muted{font-size:12px;color:var(--muted);margin-top:4px}
@@ -28,12 +29,51 @@ textarea{min-height:110px;resize:vertical}
 h2{font-size:19px;margin:10px 0}h3{font-size:15px;margin:0}
 a{color:var(--accent);word-break:break-all}
 label{font-size:13px;font-weight:600;color:var(--muted)}
+.hidden{display:none!important}
+#authScreen{min-height:100vh;padding:56px 18px 32px;background:var(--bg)}
+.auth-brand{text-align:center;margin-bottom:20px}
+.auth-brand h1{color:var(--header);font-size:26px;margin:0 0 6px}
+body.dark .auth-brand h1{color:#f1f5f9}
+.auth-switch{display:flex;gap:8px;margin-bottom:14px}
+.auth-switch button{flex:1}
+.err{color:#dc2626;font-size:13px;margin:0 0 10px;font-weight:600}
+.divider{text-align:center;color:var(--muted);font-size:12px;margin:12px 0}
 </style></head><body>
+
+<div id="authScreen" class="hidden">
+  <div class="auth-brand">
+    <h1>🎓 ITI Study साथी</h1>
+    <div class="muted">Online Gmail Backup + Offline Study</div>
+  </div>
+  <div class="card">
+    <button class="google" onclick="startGoogleLogin()">🔵 Continue with Google (Gmail)</button>
+    <div class="divider">— ya offline account —</div>
+    <div class="auth-switch">
+      <button id="tabSignUp" class="primary" onclick="setAuthMode('signup')">Sign Up</button>
+      <button id="tabLogin" onclick="setAuthMode('login')">Login</button>
+    </div>
+    <p id="authErr" class="err hidden"></p>
+    <div id="signupFields">
+      <label>Full Name</label>
+      <input id="auName" placeholder="e.g. Vivek Thakur">
+      <label>Trade / Year</label>
+      <input id="auTrade" value="MECHANIC DIESEL • FIRST YEAR" placeholder="Trade / Year">
+    </div>
+    <label>Email or Mobile Number</label>
+    <input id="auId" placeholder="e.g. name@gmail.com or 9876543210">
+    <label>Password</label>
+    <input id="auPass" type="password" placeholder="Minimum 4 characters">
+    <button id="authSubmitBtn" class="primary" style="width:100%;margin-top:4px" onclick="submitAuth()">Create Offline Account</button>
+    <button style="width:100%;margin-top:10px;background:transparent;color:var(--muted)" onclick="skipAuth()">Continue as Guest →</button>
+  </div>
+</div>
+
+<div id="appShell" class="hidden">
 <header>
   <h1>🎓 ITI Study साथी</h1>
   <div class="sub" id="tradeLabel">MECHANIC DIESEL • FIRST YEAR</div>
   <div style="margin-top:18px;font-size:21px;font-weight:bold" id="welcomeText">Welcome, Student!</div>
-  <div class="sub">Your personal study library</div>
+  <div class="sub" id="syncBadge">Offline ready</div>
   <div class="stats">
     <div class="stat"><b id="noteCount">0</b><span class="sub">My Notes</span></div>
     <div class="stat"><b>5</b><span class="sub">Subjects</span></div>
@@ -57,16 +97,156 @@ label{font-size:13px;font-weight:600;color:var(--muted)}
   <button data-nav="pdfs" onclick="show('pdfs')"><span class="nav-ico">▣</span>PDFs</button>
   <button data-nav="settings" onclick="show('settings')"><span class="nav-ico">⚙</span>Settings</button>
 </nav>
+</div>
+
 <script>
 const subjects=[['Trade Theory','📘'],['Trade Practical','🔧'],['Workshop Calculation & Science','🧮'],['Engineering Drawing','📐'],['Employability Skills','🎓']];
 let notes=JSON.parse(localStorage.getItem('iti_notes')||'[]');
 let pdfs=JSON.parse(localStorage.getItem('iti_pdfs')||'[]');
 const defaultSettings={name:'Student',trade:'MECHANIC DIESEL • FIRST YEAR',dark:false,fontSize:'normal'};
 let settings=Object.assign({},defaultSettings,JSON.parse(localStorage.getItem('iti_settings')||'{}'));
+let account=JSON.parse(localStorage.getItem('iti_account')||'null');
+let session=JSON.parse(localStorage.getItem('iti_session')||'null');
+let googleUser=JSON.parse(localStorage.getItem('iti_google_user')||'null');
+let authMode='signup';
 let selected=subjects[0][0];
 let selectedPdfCategory=subjects[0][0];
 let pendingPdfSubject=null;
 let currentTab='home';
+
+function startGoogleLogin(){
+  if(window.Android&&Android.googleSignIn){
+    Android.googleSignIn();
+  }else{
+    alert('Google Sign-In Android app me kaam karta hai.');
+  }
+}
+function onGoogleSignInSuccess(email,name,uid){
+  googleUser={email,name,uid};
+  localStorage.setItem('iti_google_user',JSON.stringify(googleUser));
+  if(name&&(!settings.name||settings.name==='Student')){
+    settings.name=name;
+    saveSettingsObj();
+  }
+  session={mode:'google',id:email,name:settings.name||name};
+  localStorage.setItem('iti_session',JSON.stringify(session));
+  showAppShell();
+}
+function onGoogleError(msg){
+  showAuthError(msg||'Google Sign-In fail ho gaya.');
+  alert(msg||'Google Sign-In fail ho gaya.');
+}
+function onGoogleSignOut(){
+  googleUser=null;
+  localStorage.removeItem('iti_google_user');
+  localStorage.removeItem('iti_session');
+  session=null;
+  showAuthScreen('signup');
+}
+function cloudBackupNow(){
+  if(!googleUser){alert('Pehle Gmail se Sign In karo.');return;}
+  if(window.Android&&Android.backupToCloud){
+    Android.backupToCloud(JSON.stringify(notes),settings.name||'Student',settings.trade||defaultSettings.trade);
+  }else{
+    alert('Cloud backup Android app me kaam karta hai.');
+  }
+}
+function onCloudBackupResult(ok,msg){
+  alert(msg||(ok?'Backup done!':'Backup failed.'));
+}
+function cloudRestoreNow(){
+  if(!googleUser){alert('Pehle Gmail se Sign In karo.');return;}
+  if(window.Android&&Android.restoreFromCloud){
+    Android.restoreFromCloud();
+  }else{
+    alert('Cloud restore Android app me kaam karta hai.');
+  }
+}
+function onCloudRestoreResult(ok,notesJson,name,trade,msg){
+  if(ok){
+    try{
+      const restored=JSON.parse(notesJson||'[]');
+      if(Array.isArray(restored))notes=restored;
+      if(name)settings.name=name;
+      if(trade)settings.trade=trade;
+      saveSettingsObj();
+      persist();
+      show(currentTab);
+    }catch(e){}
+  }
+  alert(msg||(ok?'Restore done!':'Restore failed.'));
+}
+
+function showAppShell(){
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  applySettings();
+  updateCounts();
+  show(currentTab==='settings'?'settings':'home');
+}
+function showAuthScreen(mode){
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  applySettings();
+  setAuthMode(mode || (account ? 'login' : 'signup'));
+}
+function setAuthMode(mode){
+  authMode=mode;
+  document.getElementById('tabSignUp').classList.toggle('primary',mode==='signup');
+  document.getElementById('tabLogin').classList.toggle('primary',mode==='login');
+  document.getElementById('signupFields').classList.toggle('hidden',mode!=='signup');
+  document.getElementById('authSubmitBtn').textContent=mode==='signup'?'Create Offline Account':'Login';
+  showAuthError('');
+}
+function showAuthError(msg){
+  const el=document.getElementById('authErr');
+  if(!el)return;
+  el.textContent=msg;
+  el.classList.toggle('hidden',!msg);
+}
+function submitAuth(){
+  const id=document.getElementById('auId').value.trim().toLowerCase();
+  const pass=document.getElementById('auPass').value;
+  if(!id){showAuthError('Email ya mobile number likho.');return;}
+  if(pass.length<4){showAuthError('Password kam se kam 4 character ka rakho.');return;}
+  if(authMode==='signup'){
+    const name=document.getElementById('auName').value.trim();
+    const trade=document.getElementById('auTrade').value.trim()||defaultSettings.trade;
+    if(!name){showAuthError('Apna poora naam likho.');return;}
+    account={name,id,trade,pass};
+    localStorage.setItem('iti_account',JSON.stringify(account));
+    settings.name=name;
+    settings.trade=trade;
+    saveSettingsObj();
+    session={mode:'user',id,name};
+    localStorage.setItem('iti_session',JSON.stringify(session));
+    showAppShell();
+  }else{
+    if(!account){showAuthError('Abhi koi offline account nahi hai. Pehle Sign Up karo.');return;}
+    if(account.id!==id||account.pass!==pass){showAuthError('Galat email/mobile ya password.');return;}
+    settings.name=account.name;
+    settings.trade=account.trade||defaultSettings.trade;
+    saveSettingsObj();
+    session={mode:'user',id:account.id,name:account.name};
+    localStorage.setItem('iti_session',JSON.stringify(session));
+    showAppShell();
+  }
+}
+function skipAuth(){
+  session={mode:'guest',id:'',name:settings.name||'Student'};
+  localStorage.setItem('iti_session',JSON.stringify(session));
+  showAppShell();
+}
+function logoutAccount(){
+  if(!confirm('Kya aap Log Out karna chahte ho? (Aapke notes safe rahenge.)'))return;
+  if(googleUser&&window.Android&&Android.googleSignOut){
+    Android.googleSignOut();
+  }else{
+    localStorage.removeItem('iti_session');
+    session=null;
+    showAuthScreen(account?'login':'signup');
+  }
+}
 
 function applySettings(){
   document.body.classList.toggle('dark',!!settings.dark);
@@ -74,6 +254,8 @@ function applySettings(){
   document.body.classList.toggle('fs-large',settings.fontSize==='large');
   document.getElementById('welcomeText').textContent='Welcome, '+(settings.name||'Student')+'!';
   document.getElementById('tradeLabel').textContent=settings.trade||defaultSettings.trade;
+  const badge=document.getElementById('syncBadge');
+  if(badge)badge.textContent=googleUser?('☁️ '+googleUser.email):'Offline mode • Local storage';
 }
 function saveSettingsObj(){
   localStorage.setItem('iti_settings',JSON.stringify(settings));
@@ -117,7 +299,19 @@ function show(tab){
     v.innerHTML=`<button onclick="show('pdfs')" style="margin-bottom:8px">← Back to PDFs</button><h2>📁 ${escapeHtml(selectedPdfCategory)}</h2><div class="muted" style="margin-bottom:12px">${filtered.length} PDF files</div><button class="primary" style="width:100%;margin-bottom:12px" onclick="pickPdf('${escapeHtml(selectedPdfCategory)}')">＋ Add PDF to ${escapeHtml(selectedPdfCategory)}</button>`+(filtered.length?filtered.map(x=>pdfCard(x.p,x.i)).join(''):'<div class="card empty">📄<br>Is category me abhi koi PDF nahi hai.<br><small>Upar button dabakar PDF add karo.</small></div>');
   }
   if(tab==='settings'){
+    const accBlock=googleUser
+      ? `<div class="muted" style="margin:6px 0 10px;line-height:1.5">✅ Signed in with Google:<br><b>${escapeHtml(googleUser.email)}</b></div>
+         <button class="primary" style="width:100%;margin-bottom:8px" onclick="cloudBackupNow()">☁️ Backup Notes to Gmail</button>
+         <button style="width:100%;margin-bottom:8px" onclick="cloudRestoreNow()">🔄 Restore Notes from Gmail</button>
+         <button style="width:100%" onclick="logoutAccount()">Log Out</button>`
+      : `<div class="muted" style="margin:6px 0 10px">${session&&session.mode==='user'&&account?'Offline account: <b>'+escapeHtml(account.id)+'</b>':'Guest Mode'}</div>
+         <button class="google" style="margin-bottom:8px" onclick="startGoogleLogin()">🔵 Connect Gmail for Cloud Backup</button>
+         <button style="width:100%" onclick="logoutAccount()">${session&&session.mode==='user'?'Log Out':'Sign Up / Login'}</button>`;
     v.innerHTML=`<h2>⚙️ Settings</h2>
+    <div class="card">
+      <h3>Account & Cloud Backup</h3>
+      ${accBlock}
+    </div>
     <div class="card">
       <h3>Student Profile</h3>
       <div class="muted" style="margin-bottom:10px">Home screen par aapka naam aur trade dikhega.</div>
@@ -143,7 +337,7 @@ function show(tab){
       </div>
     </div>
     <div class="card">
-      <h3>Data & Backup</h3>
+      <h3>Data & Local Backup</h3>
       <div class="muted" style="margin-bottom:10px">Saved: ${notes.length} notes, ${pdfs.length} PDFs</div>
       <button style="width:100%;margin-bottom:8px" onclick="backupNotes()">📋 Copy Notes Backup</button>
       <button class="danger" style="width:100%" onclick="clearAllData()">🗑 Clear All Notes & PDFs</button>
@@ -155,55 +349,11 @@ function show(tab){
         <b>Developer:</b> Vivek Thakur<br>
         <b>Institute:</b> Government ITI Teghra<br>
         <b>Contact:</b> <a href="mailto:Vivekbju3336@gmail.com">Vivekbju3336@gmail.com</a><br>
-        Your personal offline study companion.
+        Your online & offline study companion.
       </div>
     </div>`;
   }
 }
 function openPdfCategory(subjectName){
   selectedPdfCategory=subjectName;
-  show('pdfCategory');
-}
-function saveProfile(){
-  settings.name=document.getElementById('setName').value.trim()||'Student';
-  settings.trade=document.getElementById('setTrade').value.trim()||defaultSettings.trade;
-  saveSettingsObj();
-  alert('Profile saved!');
-}
-function toggleDark(){
-  settings.dark=!settings.dark;
-  saveSettingsObj();
-  show('settings');
-}
-function setFontSize(size){
-  settings.fontSize=size;
-  saveSettingsObj();
-  show('settings');
-}
-function backupNotes(){
-  if(!notes.length){alert('Backup ke liye abhi koi note nahi hai.');return;}
-  const data=JSON.stringify(notes,null,2);
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(data).then(()=>alert('Notes backup clipboard me copy ho gaya! Kahin safe paste karke rakh lo.')).catch(()=>prompt('Copy this backup:',data));
-  }else{
-    prompt('Copy this backup:',data);
-  }
-}
-function clearAllData(){
-  if(!confirm('Kya aap sach me saare saved notes aur PDF list delete karna chahte ho?'))return;
-  notes=[];pdfs=[];persist();show('settings');alert('All data cleared.');
-}
-function homeContentHtml(){return '<h3>My Subjects</h3>'+subjects.map(s=>`<div class="card item clickable" onclick="selected='${s[0]}';show('subjectDetail')"><span class="ico">${s[1]}</span><div><h3>${s[0]}</h3><div class="muted">Open subject library</div></div></div>`).join('')+'<button class="primary" style="width:100%;margin-top:8px" onclick="show(\'notes\')">＋ Add New Note</button>'}
-function noteCard(n){return `<div class="card"><h3>${escapeHtml(n.title)}</h3><div class="muted">${escapeHtml(n.subject)}</div><p>${escapeHtml(n.body).replace(/\n/g,'<br>')}</p><button onclick="deleteNote('${n.id}')">Delete</button></div>`}
-function saveNote(){let subject=document.getElementById('ns').value,title=document.getElementById('nt').value.trim(),body=document.getElementById('nb').value.trim();if(!title||!body){alert('Please enter note title and content.');return}notes.unshift({id:String(Date.now()),subject,title,body});persist();show('notes')}
-function deleteNote(id){notes=notes.filter(n=>n.id!==id);persist();show(currentTab==='subjectDetail'?'subjectDetail':'notes')}
-function pickPdf(subjectName){pendingPdfSubject=subjectName||null;if(window.Android&&Android.choosePdf)Android.choosePdf();else alert('PDF picker works in the Android app.')}
-function addPdfFromAndroid(name,uri){let s=pendingPdfSubject||prompt('Subject name (optional):',selected)||selected;pendingPdfSubject=null;pdfs.unshift({name,uri,subject:s});persist();if(currentTab==='pdfCategory'){selectedPdfCategory=s;show('pdfCategory')}else{show('pdfs')}}
-function openPdf(i){let p=pdfs[i];if(!p||!p.uri)return;if(window.Android&&Android.openPdf)Android.openPdf(p.uri);else window.open(p.uri,'_blank')}
-function removePdf(i){pdfs.splice(i,1);persist();show(currentTab==='pdfCategory'?'pdfCategory':'pdfs')}
-function searchAll(q){let box=document.getElementById('homeContent');if(!box)return;let x=q.trim().toLowerCase();if(!x){box.innerHTML=homeContentHtml();return}let results=notes.filter(n=>(n.title+' '+n.body+' '+n.subject).toLowerCase().includes(x));box.innerHTML='<h3>Search Results ('+results.length+')</h3>'+(results.length?results.map(noteCard).join(''):'<div class="card empty">No matching notes found.</div>')}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function handleBack(){if(currentTab==='pdfCategory'){show('pdfs');return 'handled'}if(currentTab==='subjectDetail'){show('subjects');return 'handled'}if(currentTab!=='home'){show('home');return 'handled'}return 'exit'}
-function goHome(){show('home')}
-applySettings();updateCounts();show('home');
-</script></body></html>
+  s
