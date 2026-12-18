@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1004922299055",
+    "project_id": "iti-study-sathiii",
+    "storage_bucket": "iti-study-sathiii.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1004922299055:android:9edd4314a62eee6ae4ea5a",
+        "android_client_info": {
+          "package_name": "com.itistudysathi.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVz09kEWf8NPMcXOdvq_nHjiUkaSO8mMQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
