@@ -7,10 +7,10 @@ body.dark{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#3
 body.fs-small{--fs:13px}body.fs-large{--fs:18px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,'Noto Sans Devanagari',sans-serif;font-size:var(--fs)}
-header{background:var(--header);color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+header{background:var(--header);color:white;padding:52px 18px 20px;border-radius:0 0 22px 22px}
 h1{font-size:24px;margin:0 0 5px}.sub{color:#c9d7eb;font-size:13px}
 .stats{display:flex;gap:9px;margin-top:18px}.stat{background:#ffffff20;border-radius:12px;padding:10px;flex:1}.stat b{display:block;font-size:21px}
-main{padding:16px 14px 92px}.tabs{display:flex;gap:6px;margin-bottom:16px;overflow:auto}.tabs button{flex:1;min-width:60px;font-size:13px;padding:10px 8px}
+main{padding:16px 14px 115px}.tabs{display:flex;gap:6px;margin-bottom:16px;overflow:auto}.tabs button{flex:1;min-width:60px;font-size:13px;padding:10px 8px}
 button{border:0;border-radius:10px;padding:11px 12px;background:var(--btn);color:var(--btntext);font-weight:600}
 button.primary,.tabs button.active{background:var(--accent);color:white}
 button.danger{background:#dc2626;color:white}
@@ -20,8 +20,9 @@ button.danger{background:#dc2626;color:white}
 input,textarea,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;margin:6px 0 12px;font:inherit;background:var(--card);color:var(--text)}
 textarea{min-height:110px;resize:vertical}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
-.bottom button{background:transparent;color:var(--muted);padding:6px 4px;font-size:11px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 4px calc(20px + env(safe-area-inset-bottom))}
+.bottom button{background:transparent;color:var(--muted);padding:8px 6px;font-size:13px;font-weight:600;flex:1}
+.bottom .nav-ico{display:block;font-size:22px;line-height:1.15;margin-bottom:3px}
 .bottom button.active{color:var(--accent)}
 .empty{text-align:center;padding:24px;color:var(--muted)}
 h2{font-size:19px;margin:10px 0}h3{font-size:15px;margin:0}
@@ -50,11 +51,11 @@ label{font-size:13px;font-weight:600;color:var(--muted)}
   <section id="view"></section>
 </main>
 <nav class="bottom">
-  <button class="active" data-nav="home" onclick="show('home')">⌂<br>Home</button>
-  <button data-nav="subjects" onclick="show('subjects')">▤<br>Subjects</button>
-  <button data-nav="notes" onclick="show('notes')">✎<br>Notes</button>
-  <button data-nav="pdfs" onclick="show('pdfs')">▣<br>PDFs</button>
-  <button data-nav="settings" onclick="show('settings')">⚙<br>Settings</button>
+  <button class="active" data-nav="home" onclick="show('home')"><span class="nav-ico">⌂</span>Home</button>
+  <button data-nav="subjects" onclick="show('subjects')"><span class="nav-ico">▤</span>Subjects</button>
+  <button data-nav="notes" onclick="show('notes')"><span class="nav-ico">✎</span>Notes</button>
+  <button data-nav="pdfs" onclick="show('pdfs')"><span class="nav-ico">▣</span>PDFs</button>
+  <button data-nav="settings" onclick="show('settings')"><span class="nav-ico">⚙</span>Settings</button>
 </nav>
 <script>
 const subjects=[['Trade Theory','📘'],['Trade Practical','🔧'],['Workshop Calculation & Science','🧮'],['Engineering Drawing','📐'],['Employability Skills','🎓']];
