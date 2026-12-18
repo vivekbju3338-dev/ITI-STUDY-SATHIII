@@ -30,10 +30,10 @@ h2{font-size:19px;margin:10px 0}h3{font-size:15px;margin:0}
 a{color:var(--accent);word-break:break-all}
 label{font-size:13px;font-weight:600;color:var(--muted)}
 .hidden{display:none!important}
-#authScreen{min-height:100vh;padding:56px 18px 32px;background:var(--bg)}
-.auth-brand{text-align:center;margin-bottom:20px}
-.auth-brand h1{color:var(--header);font-size:26px;margin:0 0 6px}
-body.dark .auth-brand h1{color:#f1f5f9}
+#authScreen{min-height:100vh;background:var(--bg)}
+.auth-brand{background:var(--header);color:white;text-align:center;padding:56px 18px 26px;border-radius:0 0 22px 22px;margin-bottom:14px}
+.auth-brand h1{color:white;font-size:26px;margin:0}
+.auth-body{padding:0 14px 32px}
 .auth-switch{display:flex;gap:8px;margin-bottom:14px}
 .auth-switch button{flex:1}
 .err{color:#dc2626;font-size:13px;margin:0 0 10px;font-weight:600}
@@ -43,28 +43,29 @@ body.dark .auth-brand h1{color:#f1f5f9}
 <div id="authScreen">
   <div class="auth-brand">
     <h1>🎓 ITI Study साथी</h1>
-    <div class="muted">Online Gmail Backup + Offline Study</div>
   </div>
-  <div class="card">
-    <button class="google" onclick="startGoogleLogin()">🔵 Continue with Google (Gmail)</button>
-    <div class="divider">— ya offline account —</div>
-    <div class="auth-switch">
-      <button id="tabSignUp" class="primary" onclick="setAuthMode('signup')">Sign Up</button>
-      <button id="tabLogin" onclick="setAuthMode('login')">Login</button>
+  <div class="auth-body">
+    <div class="card">
+      <button type="button" class="google" onclick="startGoogleLogin()">🔵 Continue with Google (Gmail)</button>
+      <div class="divider">— ya offline account —</div>
+      <div class="auth-switch">
+        <button type="button" id="tabSignUp" class="primary" onclick="setAuthMode('signup')">Sign Up</button>
+        <button type="button" id="tabLogin" onclick="setAuthMode('login')">Login</button>
+      </div>
+      <p id="authErr" class="err hidden"></p>
+      <div id="signupFields">
+        <label>Full Name</label>
+        <input id="auName" placeholder="e.g. Vivek Thakur">
+        <label>Trade / Year</label>
+        <input id="auTrade" value="MECHANIC DIESEL • FIRST YEAR" placeholder="Trade / Year">
+      </div>
+      <label>Email or Mobile Number</label>
+      <input id="auId" placeholder="e.g. name@gmail.com or 9876543210">
+      <label>Password</label>
+      <input id="auPass" type="password" placeholder="Minimum 4 characters">
+      <button type="button" id="authSubmitBtn" class="primary" style="width:100%;margin-top:4px" onclick="submitAuth()">Create Offline Account</button>
+      <button type="button" style="width:100%;margin-top:10px;background:transparent;color:var(--muted)" onclick="skipAuth()">Continue as Guest →</button>
     </div>
-    <p id="authErr" class="err hidden"></p>
-    <div id="signupFields">
-      <label>Full Name</label>
-      <input id="auName" placeholder="e.g. Vivek Thakur">
-      <label>Trade / Year</label>
-      <input id="auTrade" value="MECHANIC DIESEL • FIRST YEAR" placeholder="Trade / Year">
-    </div>
-    <label>Email or Mobile Number</label>
-    <input id="auId" placeholder="e.g. name@gmail.com or 9876543210">
-    <label>Password</label>
-    <input id="auPass" type="password" placeholder="Minimum 4 characters">
-    <button id="authSubmitBtn" class="primary" style="width:100%;margin-top:4px" onclick="submitAuth()">Create Offline Account</button>
-    <button style="width:100%;margin-top:10px;background:transparent;color:var(--muted)" onclick="skipAuth()">Continue as Guest →</button>
   </div>
 </div>
 
@@ -82,50 +83,53 @@ body.dark .auth-brand h1{color:#f1f5f9}
 </header>
 <main>
   <div class="tabs">
-    <button class="active" data-tab="home" onclick="show('home')">Home</button>
-    <button data-tab="subjects" onclick="show('subjects')">Subjects</button>
-    <button data-tab="notes" onclick="show('notes')">Notes</button>
-    <button data-tab="pdfs" onclick="show('pdfs')">PDFs</button>
-    <button data-tab="settings" onclick="show('settings')">Settings</button>
+    <button type="button" class="active" data-tab="home" onclick="show('home')">Home</button>
+    <button type="button" data-tab="subjects" onclick="show('subjects')">Subjects</button>
+    <button type="button" data-tab="notes" onclick="show('notes')">Notes</button>
+    <button type="button" data-tab="pdfs" onclick="show('pdfs')">PDFs</button>
+    <button type="button" data-tab="settings" onclick="show('settings')">Settings</button>
   </div>
   <section id="view"></section>
 </main>
 <nav class="bottom">
-  <button class="active" data-nav="home" onclick="show('home')"><span class="nav-ico">⌂</span>Home</button>
-  <button data-nav="subjects" onclick="show('subjects')"><span class="nav-ico">▤</span>Subjects</button>
-  <button data-nav="notes" onclick="show('notes')"><span class="nav-ico">✎</span>Notes</button>
-  <button data-nav="pdfs" onclick="show('pdfs')"><span class="nav-ico">▣</span>PDFs</button>
-  <button data-nav="settings" onclick="show('settings')"><span class="nav-ico">⚙</span>Settings</button>
+  <button type="button" class="active" data-nav="home" onclick="show('home')"><span class="nav-ico">⌂</span>Home</button>
+  <button type="button" data-nav="subjects" onclick="show('subjects')"><span class="nav-ico">▤</span>Subjects</button>
+  <button type="button" data-nav="notes" onclick="show('notes')"><span class="nav-ico">✎</span>Notes</button>
+  <button type="button" data-nav="pdfs" onclick="show('pdfs')"><span class="nav-ico">▣</span>PDFs</button>
+  <button type="button" data-nav="settings" onclick="show('settings')"><span class="nav-ico">⚙</span>Settings</button>
 </nav>
 </div>
 
 <script>
+window.onerror = function(msg, url, line) {
+  var el = document.getElementById('authErr');
+  if (el) { el.textContent = 'JS Error (L' + line + '): ' + msg; el.classList.remove('hidden'); }
+};
 function safeJson(key, fallback) {
   try {
     var raw = localStorage.getItem(key);
     if (!raw) return fallback;
     var val = JSON.parse(raw);
-    return val === null || val === undefined ? fallback : val;
+    return (val === null || val === undefined) ? fallback : val;
   } catch (e) {
     return fallback;
   }
 }
-
-const subjects=[['Trade Theory','📘'],['Trade Practical','🔧'],['Workshop Calculation & Science','🧮'],['Engineering Drawing','📐'],['Employability Skills','🎓']];
-let notes=safeJson('iti_notes',[]);
+var subjects=[['Trade Theory','📘'],['Trade Practical','🔧'],['Workshop Calculation & Science','🧮'],['Engineering Drawing','📐'],['Employability Skills','🎓']];
+var notes=safeJson('iti_notes',[]);
 if(!Array.isArray(notes))notes=[];
-let pdfs=safeJson('iti_pdfs',[]);
+var pdfs=safeJson('iti_pdfs',[]);
 if(!Array.isArray(pdfs))pdfs=[];
-const defaultSettings={name:'Student',trade:'MECHANIC DIESEL • FIRST YEAR',dark:false,fontSize:'normal'};
-let settings=Object.assign({},defaultSettings,safeJson('iti_settings',{}));
-let account=safeJson('iti_account',null);
-let session=safeJson('iti_session',null);
-let googleUser=safeJson('iti_google_user',null);
-let authMode='signup';
-let selected=subjects[0][0];
-let selectedPdfCategory=subjects[0][0];
-let pendingPdfSubject=null;
-let currentTab='home';
+var defaultSettings={name:'Student',trade:'MECHANIC DIESEL • FIRST YEAR',dark:false,fontSize:'normal'};
+var settings=Object.assign({},defaultSettings,safeJson('iti_settings',{}));
+var account=safeJson('iti_account',null);
+var session=safeJson('iti_session',null);
+var googleUser=safeJson('iti_google_user',null);
+var authMode='signup';
+var selected=subjects[0][0];
+var selectedPdfCategory=subjects[0][0];
+var pendingPdfSubject=null;
+var currentTab='home';
 
 function startGoogleLogin(){
   if(window.Android&&Android.googleSignIn){
@@ -151,10 +155,7 @@ function onGoogleError(msg){
 }
 function onGoogleSignOut(){
   googleUser=null;
-  try{
-    localStorage.removeItem('iti_google_user');
-    localStorage.removeItem('iti_session');
-  }catch(e){}
+  try{localStorage.removeItem('iti_google_user');localStorage.removeItem('iti_session');}catch(e){}
   session=null;
   showAuthScreen('signup');
 }
@@ -166,9 +167,7 @@ function cloudBackupNow(){
     alert('Cloud backup Android app me kaam karta hai.');
   }
 }
-function onCloudBackupResult(ok,msg){
-  alert(msg||(ok?'Backup done!':'Backup failed.'));
-}
+function onCloudBackupResult(ok,msg){alert(msg||(ok?'Backup done!':'Backup failed.'));}
 function cloudRestoreNow(){
   if(!googleUser){alert('Pehle Gmail se Sign In karo.');return;}
   if(window.Android&&Android.restoreFromCloud){
@@ -180,7 +179,7 @@ function cloudRestoreNow(){
 function onCloudRestoreResult(ok,notesJson,name,trade,msg){
   if(ok){
     try{
-      const restored=JSON.parse(notesJson||'[]');
+      var restored=JSON.parse(notesJson||'[]');
       if(Array.isArray(restored))notes=restored;
       if(name)settings.name=name;
       if(trade)settings.trade=trade;
@@ -191,7 +190,6 @@ function onCloudRestoreResult(ok,notesJson,name,trade,msg){
   }
   alert(msg||(ok?'Restore done!':'Restore failed.'));
 }
-
 function showAppShell(){
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('appShell').classList.remove('hidden');
@@ -203,7 +201,7 @@ function showAuthScreen(mode){
   document.getElementById('appShell').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
   applySettings();
-  setAuthMode(mode || (account ? 'login' : 'signup'));
+  setAuthMode(mode||(account?'login':'signup'));
 }
 function setAuthMode(mode){
   authMode=mode;
@@ -214,26 +212,26 @@ function setAuthMode(mode){
   showAuthError('');
 }
 function showAuthError(msg){
-  const el=document.getElementById('authErr');
+  var el=document.getElementById('authErr');
   if(!el)return;
   el.textContent=msg;
   el.classList.toggle('hidden',!msg);
 }
 function submitAuth(){
-  const id=document.getElementById('auId').value.trim().toLowerCase();
-  const pass=document.getElementById('auPass').value;
+  var id=document.getElementById('auId').value.trim().toLowerCase();
+  var pass=document.getElementById('auPass').value;
   if(!id){showAuthError('Email ya mobile number likho.');return;}
   if(pass.length<4){showAuthError('Password kam se kam 4 character ka rakho.');return;}
   if(authMode==='signup'){
-    const name=document.getElementById('auName').value.trim();
-    const trade=document.getElementById('auTrade').value.trim()||defaultSettings.trade;
+    var name=document.getElementById('auName').value.trim();
+    var trade=document.getElementById('auTrade').value.trim()||defaultSettings.trade;
     if(!name){showAuthError('Apna poora naam likho.');return;}
-    account={name,id,trade,pass};
+    account={name:name,id:id,trade:trade,pass:pass};
     try{localStorage.setItem('iti_account',JSON.stringify(account));}catch(e){}
     settings.name=name;
     settings.trade=trade;
     saveSettingsObj();
-    session={mode:'user',id,name};
+    session={mode:'user',id:id,name:name};
     try{localStorage.setItem('iti_session',JSON.stringify(session));}catch(e){}
     showAppShell();
   }else{
@@ -262,7 +260,6 @@ function logoutAccount(){
     showAuthScreen(account?'login':'signup');
   }
 }
-
 function applySettings(){
   document.body.classList.toggle('dark',!!settings.dark);
   document.body.classList.toggle('fs-small',settings.fontSize==='small');
@@ -279,10 +276,7 @@ function saveSettingsObj(){
   applySettings();
 }
 function persist(){
-  try{
-    localStorage.setItem('iti_notes',JSON.stringify(notes));
-    localStorage.setItem('iti_pdfs',JSON.stringify(pdfs));
-  }catch(e){}
+  try{localStorage.setItem('iti_notes',JSON.stringify(notes));localStorage.setItem('iti_pdfs',JSON.stringify(pdfs));}catch(e){}
   updateCounts();
 }
 function updateCounts(){
@@ -292,78 +286,49 @@ function updateCounts(){
   if(pc)pc.textContent=pdfs.length;
 }
 function pdfCard(p,i){
-  return `<div class="card"><b>📕 ${escapeHtml(p.name)}</b><div class="muted">${escapeHtml(p.subject)}</div><button class="primary" style="margin-top:9px" onclick="openPdf(${i})">Open PDF</button> <button onclick="removePdf(${i})">Remove</button></div>`;
+  return '<div class="card"><b>📕 '+escapeHtml(p.name)+'</b><div class="muted">'+escapeHtml(p.subject)+'</div><button type="button" class="primary" style="margin-top:9px" onclick="openPdf('+i+')">Open PDF</button> <button type="button" onclick="removePdf('+i+')">Remove</button></div>';
 }
 function show(tab){
   currentTab=tab;
-  const activeTab=tab==='subjectDetail'?'subjects':(tab==='pdfCategory'?'pdfs':tab);
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
-  document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.nav===activeTab));
-  const v=document.getElementById('view');
+  var activeTab=tab==='subjectDetail'?'subjects':(tab==='pdfCategory'?'pdfs':tab);
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===activeTab);});
+  document.querySelectorAll('.bottom button').forEach(function(b){b.classList.toggle('active',b.dataset.nav===activeTab);});
+  var v=document.getElementById('view');
   if(!v)return;
   if(tab==='home'){
     v.innerHTML='<h2>Study Dashboard</h2><input id="search" placeholder="Search subjects and notes..." oninput="searchAll(this.value)"><div id="homeContent">'+homeContentHtml()+'</div>';
   }
   if(tab==='subjects'){
-    v.innerHTML='<h2>My Subjects</h2>'+subjects.map(s=>`<div class="card item clickable" onclick="selected='${s[0]}';show('subjectDetail')"><span class="ico">${s[1]}</span><div><h3>${s[0]}</h3><div class="muted">${notes.filter(n=>n.subject===s[0]).length} notes added</div></div></div>`).join('');
+    v.innerHTML='<h2>My Subjects</h2>'+subjects.map(function(s){
+      return '<div class="card item clickable" onclick="selected=\''+s[0]+'\';show(\'subjectDetail\')"><span class="ico">'+s[1]+'</span><div><h3>'+s[0]+'</h3><div class="muted">'+notes.filter(function(n){return n.subject===s[0];}).length+' notes added</div></div></div>';
+    }).join('');
   }
   if(tab==='subjectDetail'){
-    v.innerHTML=`<button onclick="show('subjects')" style="margin-bottom:8px">← Back to Subjects</button><h2>${escapeHtml(selected)}</h2><p class="muted">Subject library</p><button class="primary" onclick="show('notes')">Add notes</button><h3 style="margin-top:18px">Saved notes</h3>`+(notes.filter(n=>n.subject===selected).map(noteCard).join('')||'<div class="card empty">No notes in this subject yet.</div>');
+    var list=notes.filter(function(n){return n.subject===selected;}).map(noteCard).join('');
+    v.innerHTML='<button type="button" onclick="show(\'subjects\')" style="margin-bottom:8px">← Back to Subjects</button><h2>'+escapeHtml(selected)+'</h2><p class="muted">Subject library</p><button type="button" class="primary" onclick="show(\'notes\')">Add notes</button><h3 style="margin-top:18px">Saved notes</h3>'+(list||'<div class="card empty">No notes in this subject yet.</div>');
   }
   if(tab==='notes'){
-    v.innerHTML='<h2>My Notes</h2><div class="card"><h3>Create a new note</h3><label>Choose subject</label><select id="ns">'+subjects.map(s=>`<option ${s[0]===selected?'selected':''}>${s[0]}</option>`).join('')+'</select><input id="nt" placeholder="Note title"><textarea id="nb" placeholder="Write your notes here..."></textarea><button class="primary" style="width:100%" onclick="saveNote()">Save Note</button></div><h3>Saved Notes ('+notes.length+')</h3>'+(notes.length?notes.map(noteCard).join(''):'<div class="card empty">📝<br>No notes yet<br><small>Your notes will appear here.</small></div>');
+    var opts=subjects.map(function(s){return '<option '+(s[0]===selected?'selected':'')+'>'+s[0]+'</option>';}).join('');
+    v.innerHTML='<h2>My Notes</h2><div class="card"><h3>Create a new note</h3><label>Choose subject</label><select id="ns">'+opts+'</select><input id="nt" placeholder="Note title"><textarea id="nb" placeholder="Write your notes here..."></textarea><button type="button" class="primary" style="width:100%" onclick="saveNote()">Save Note</button></div><h3>Saved Notes ('+notes.length+')</h3>'+(notes.length?notes.map(noteCard).join(''):'<div class="card empty">📝<br>No notes yet<br><small>Your notes will appear here.</small></div>');
   }
   if(tab==='pdfs'){
-    v.innerHTML='<h2>PDF Library</h2><div class="card empty">📄<br>Your PDF collection<br><small>Add your own PDF files below.</small><br><br><button class="primary" onclick="pickPdf()">＋ Add PDF</button></div><h3>PDF Categories</h3>'+subjects.map(s=>`<div class="card item clickable" onclick="openPdfCategory('${s[0]}')"><span class="ico">📁</span><div style="flex:1"><h3>${s[0]}</h3><div class="muted">${pdfs.filter(p=>p.subject===s[0]).length} files • Tap to open</div></div><span>›</span></div>`).join('')+(pdfs.length?'<h3 style="margin-top:16px">All Added PDFs ('+pdfs.length+')</h3>'+pdfs.map((p,i)=>pdfCard(p,i)).join(''):'');
+    var cats=subjects.map(function(s){
+      var c=pdfs.filter(function(p){return p.subject===s[0];}).length;
+      return '<div class="card item clickable" onclick="openPdfCategory(\''+s[0]+'\')"><span class="ico">📁</span><div style="flex:1"><h3>'+s[0]+'</h3><div class="muted">'+c+' files • Tap to open</div></div><span>›</span></div>';
+    }).join('');
+    v.innerHTML='<h2>PDF Library</h2><div class="card empty">📄<br>Your PDF collection<br><small>Add your own PDF files below.</small><br><br><button type="button" class="primary" onclick="pickPdf()">＋ Add PDF</button></div><h3>PDF Categories</h3>'+cats+(pdfs.length?'<h3 style="margin-top:16px">All Added PDFs ('+pdfs.length+')</h3>'+pdfs.map(function(p,i){return pdfCard(p,i);}).join(''):'');
   }
   if(tab==='pdfCategory'){
-    const filtered=pdfs.map((p,i)=>({p,i})).filter(x=>x.p.subject===selectedPdfCategory);
-    v.innerHTML=`<button onclick="show('pdfs')" style="margin-bottom:8px">← Back to PDFs</button><h2>📁 ${escapeHtml(selectedPdfCategory)}</h2><div class="muted" style="margin-bottom:12px">${filtered.length} PDF files</div><button class="primary" style="width:100%;margin-bottom:12px" onclick="pickPdf('${escapeHtml(selectedPdfCategory)}')">＋ Add PDF to ${escapeHtml(selectedPdfCategory)}</button>`+(filtered.length?filtered.map(x=>pdfCard(x.p,x.i)).join(''):'<div class="card empty">📄<br>Is category me abhi koi PDF nahi hai.<br><small>Upar button dabakar PDF add karo.</small></div>');
+    var filtered=[];
+    for(var idx=0;idx<pdfs.length;idx++){if(pdfs[idx].subject===selectedPdfCategory)filtered.push({p:pdfs[idx],i:idx});}
+    var cards=filtered.map(function(x){return pdfCard(x.p,x.i);}).join('');
+    v.innerHTML='<button type="button" onclick="show(\'pdfs\')" style="margin-bottom:8px">← Back to PDFs</button><h2>📁 '+escapeHtml(selectedPdfCategory)+'</h2><div class="muted" style="margin-bottom:12px">'+filtered.length+' PDF files</div><button type="button" class="primary" style="width:100%;margin-bottom:12px" onclick="pickPdf(\''+escapeHtml(selectedPdfCategory)+'\')">＋ Add PDF to '+escapeHtml(selectedPdfCategory)+'</button>'+(cards||'<div class="card empty">📄<br>Is category me abhi koi PDF nahi hai.<br><small>Upar button dabakar PDF add karo.</small></div>');
   }
   if(tab==='settings'){
-    const accBlock=googleUser
-      ? `<div class="muted" style="margin:6px 0 10px;line-height:1.5">✅ Signed in with Google:<br><b>${escapeHtml(googleUser.email)}</b></div>
-         <button class="primary" style="width:100%;margin-bottom:8px" onclick="cloudBackupNow()">☁️ Backup Notes to Gmail</button>
-         <button style="width:100%;margin-bottom:8px" onclick="cloudRestoreNow()">🔄 Restore Notes from Gmail</button>
-         <button style="width:100%" onclick="logoutAccount()">Log Out</button>`
-      : `<div class="muted" style="margin:6px 0 10px">${session&&session.mode==='user'&&account?'Offline account: <b>'+escapeHtml(account.id)+'</b>':'Guest Mode'}</div>
-         <button class="google" style="margin-bottom:8px" onclick="startGoogleLogin()">🔵 Connect Gmail for Cloud Backup</button>
-         <button style="width:100%" onclick="logoutAccount()">${session&&session.mode==='user'?'Log Out':'Sign Up / Login'}</button>`;
-    v.innerHTML=`<h2>⚙️ Settings</h2>
-    <div class="card">
-      <h3>Account & Cloud Backup</h3>
-      ${accBlock}
-    </div>
-    <div class="card">
-      <h3>Student Profile</h3>
-      <div class="muted" style="margin-bottom:10px">Home screen par aapka naam aur trade dikhega.</div>
-      <label>Your Name</label>
-      <input id="setName" value="${escapeHtml(settings.name)}" placeholder="Enter your name">
-      <label>Trade / Year</label>
-      <input id="setTrade" value="${escapeHtml(settings.trade)}" placeholder="MECHANIC DIESEL • FIRST YEAR">
-      <button class="primary" style="width:100%" onclick="saveProfile()">Save Profile</button>
-    </div>
-    <div class="card">
-      <h3>Appearance</h3>
-      <div class="row" style="margin-top:10px">
-        <div><div><b>Dark Mode</b></div><div class="muted">${settings.dark?'On (night study)':'Off (light theme)'}</div></div>
-        <button class="${settings.dark?'primary':''}" onclick="toggleDark()">${settings.dark?'ON':'OFF'}</button>
-      </div>
-      <div style="margin-top:14px">
-        <label>Text Size</label>
-        <div style="display:flex;gap:8px;margin-top:6px">
-          <button style="flex:1" class="${settings.fontSize==='small'?'primary':''}" onclick="setFontSize('small')">Small</button>
-          <button style="flex:1" class="${settings.fontSize==='normal'?'primary':''}" onclick="setFontSize('normal')">Normal</button>
-          <button style="flex:1" class="${settings.fontSize==='large'?'primary':''}" onclick="setFontSize('large')">Large</button>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Data & Local Backup</h3>
-      <div class="muted" style="margin-bottom:10px">Saved: ${notes.length} notes, ${pdfs.length} PDFs</div>
-      <button style="width:100%;margin-bottom:8px" onclick="backupNotes()">📋 Copy Notes Backup</button>
-      <button class="danger" style="width:100%" onclick="clearAllData()">🗑 Clear All Notes & PDFs</button>
-    </div>
-    <div class="card">
-      <h3>About App</h3>
-      
+    var accBlock=googleUser
+      ?'<div class="muted" style="margin:6px 0 10px;line-height:1.5">✅ Signed in with Google:<br><b>'+escapeHtml(googleUser.email)+'</b></div><button type="button" class="primary" style="width:100%;margin-bottom:8px" onclick="cloudBackupNow()">☁️ Backup Notes to Gmail</button><button type="button" style="width:100%;margin-bottom:8px" onclick="cloudRestoreNow()">🔄 Restore Notes from Gmail</button><button type="button" style="width:100%" onclick="logoutAccount()">Log Out</button>'
+      :'<div class="muted" style="margin:6px 0 10px">'+(session&&session.mode==='user'&&account?'Offline account: <b>'+escapeHtml(account.id)+'</b>':'Guest Mode')+'</div><button type="button" class="google" style="margin-bottom:8px" onclick="startGoogleLogin()">🔵 Connect Gmail for Cloud Backup</button><button type="button" style="width:100%" onclick="logoutAccount()">'+(session&&session.mode==='user'?'Log Out':'Sign Up / Login')+'</button>';
+    v.innerHTML='<h2>⚙️ Settings</h2>'
+      +'<div class="card"><h3>Account & Cloud Backup</h3>'+accBlock+'</div>'
+      +'<div class="card"><h3>Student Profile</h3><div class="muted" style="margin-bottom:10px">Home screen par aapka naam aur trade dikhega.</div><label>Your Name</label><input id="setName" value="'+escapeHtml(settings.name)+'" placeholder="Enter your name"><label>Trade / Year</label><input id="setTrade" value="'+escapeHtml(settings.trade)+'" placeholder="MECHANIC DIESEL • FIRST YEAR"><button type="button" class="primary" style="width:100%" onclick="saveProfile()">Save Profile</button></div>'
+      +'<div class="card"><h3>Appearance</h3><div class="row" style="margin-top:10px"><div><div><b>Dark Mode</b></div><div class="muted">'+(settings.dark?'On (night study)':'Off (light theme)')+'</div></div><button type="button" class="'+(settings.dark?'primary':'')+'" onclick="toggleDark()">'+(settings.dark?'ON':'OFF')+'</button></div><div style="margin-top:14px"><label>Text Size</label><div style="display:flex;gap:8px;margin-top:6px"><button type="button" style="flex:1" class="'+(s
