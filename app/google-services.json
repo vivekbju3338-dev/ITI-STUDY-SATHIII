@@ -12,7 +12,20 @@
           "package_name": "com.itistudysathi.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1004922299055-1hi637scvdg2ng9u5ipgb8q6d5usblva.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.itistudysathi.app",
+            "certificate_hash": "5768197bba1465d9a4074c1ae4cdb9ec2706e679"
+          }
+        },
+        {
+          "client_id": "1004922299055-hdu9bj34423ggnppd12lmoroiseotigu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBVz09kEWf8NPMcXOdvq_nHjiUkaSO8mMQ"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1004922299055-hdu9bj34423ggnppd12lmoroiseotigu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
