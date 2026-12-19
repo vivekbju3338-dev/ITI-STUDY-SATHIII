@@ -127,7 +127,7 @@ var selected=subjects[0][0];
 var selectedPdfCategory=subjects[0][0];
 var pendingPdfSubject=null;
 var currentTab='home';
-function startGoogleLogin(){
+  function startGoogleLogin(){
 if(window.Android&&Android.googleSignIn){
 Android.googleSignIn();
 }else{
@@ -284,7 +284,7 @@ if(pc)pc.textContent=pdfs.length;
 function pdfCard(p,i){
 return '<div class="card"><b>📕 '+escapeHtml(p.name)+'</b><div class="muted">'+escapeHtml(p.subject)+'</div><button type="button" class="primary" style="margin-top:9px" onclick="openPdf('+i+')">Open PDF</button> <button type="button" onclick="removePdf('+i+')">Remove</button></div>';
 }
-function show(tab){
+  function show(tab){
 currentTab=tab;
 var activeTab=tab==='subjectDetail'?'subjects':(tab==='pdfCategory'?'pdfs':tab);
 document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===activeTab);});
@@ -328,4 +328,60 @@ v.innerHTML='<h2>⚙️ Settings</h2>'
 +'<div class="card"><h3>Account & Cloud Backup</h3>'+accBlock+'</div>'
 +'<div class="card"><h3>Student Profile</h3><div class="muted" style="margin-bottom:10px">Home screen par aapka naam aur trade dikhega.</div><label>Your Name</label><input id="setName" value="'+escapeHtml(settings.name)+'" placeholder="Enter your name"><label>Trade / Year</label><input id="setTrade" value="'+escapeHtml(settings.trade)+'" placeholder="MECHANIC DIESEL • FIRST YEAR"><button type="button" class="primary" style="width:100%" onclick="saveProfile()">Save Profile</button></div>'
 +'<div class="card"><h3>Appearance</h3><div class="row" style="margin-top:10px"><div><div><b>Dark Mode</b></div><div class="muted">'+(settings.dark?'On (night study)':'Off (light theme)')+'</div></div><button type="button" class="'+(settings.dark?'primary':'')+'" onclick="toggleDark()">'+(settings.dark?'ON':'OFF')+'</button></div><div style="margin-top:14px"><label>Text Size</label><div style="display:flex;gap:8px;margin-top:6px"><button type="button" style="flex:1" class="'+(settings.fontSize==='small'?'primary':'')+'" onclick="setFontSize(\'small\')">Small</button><button type="button" style="flex:1" class="'+(settings.fontSize==='normal'?'primary':'')+'" onclick="setFontSize(\'normal\')">Normal</button><button type="button" style="flex:1" class="'+(settings.fontSize==='large'?'primary':'')+'" onclick="setFontSize(\'large\')">Large</button></div></div></div>'
-+'<div class="card"><h3>Data & Local Backup</h3><div class="muted" style="margin-bottom:10px">Saved: '+notes.length+' notes, '+pdfs.length+' PDFs</div><button type="button" style="width:100%;margin-bottom:8px" onclick="backupNotes()">📋 Copy Notes Backup</button><button type="button" class="danger" style="width:100%" onclick="
++'<div class="card"><h3>Data & Local Backup</h3><div class="muted" style="margin-bottom:10px">Saved: '+notes.length+' notes, '+pdfs.length+' PDFs</div><button type="button" style="width:100%;margin-bottom:8px" onclick="backupNotes()">📋 Copy Notes Backup</button><button type="button" class="danger" style="width:100%" onclick="clearAllData()">🗑 Clear All Notes & PDFs</button></div>'
++'<div class="card"><h3>About App</h3><div class="muted" style="line-height:1.8;margin-top:6px"><b>ITI Study साथी</b> • Version 1.0<br><b>Developer:</b> Vivek Thakur<br><b>Institute:</b> Government ITI Teghra<br><b>Contact:</b> <a href="mailto:Vivekbju3336@gmail.com">Vivekbju3336@gmail.com</a><br>Your online & offline study companion.</div></div>';
+}
+}
+function openPdfCategory(subjectName){selectedPdfCategory=subjectName;show('pdfCategory');}
+function saveProfile(){
+settings.name=document.getElementById('setName').value.trim()||'Student';
+settings.trade=document.getElementById('setTrade').value.trim()||defaultSettings.trade;
+if(account&&session&&session.mode==='user'){account.name=settings.name;account.trade=settings.trade;try{localStorage.setItem('iti_account',JSON.stringify(account));}catch(e){}}
+saveSettingsObj();alert('Profile saved!');
+}
+function toggleDark(){settings.dark=!settings.dark;saveSettingsObj();show('settings');}
+function setFontSize(size){settings.fontSize=size;saveSettingsObj();show('settings');}
+function backupNotes(){
+if(!notes.length){alert('Backup ke liye abhi koi note nahi hai.');return;}
+var data=JSON.stringify(notes,null,2);
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(data).then(function(){alert('Notes backup clipboard me copy ho gaya!');}).catch(function(){prompt('Copy this backup:',data);});
+}else{prompt('Copy this backup:',data);}
+}
+function clearAllData(){
+if(!confirm('Kya aap sach me saare saved notes aur PDF list delete karna chahte ho?'))return;
+notes=[];pdfs=[];persist();show('settings');alert('All data cleared.');
+}
+function homeContentHtml(){
+return '<h3>My Subjects</h3>'+subjects.map(function(s){
+return '<div class="card item clickable" onclick="selected=\''+s[0]+'\';show(\'subjectDetail\')"><span class="ico">'+s[1]+'</span><div><h3>'+s[0]+'</h3><div class="muted">Open subject library</div></div></div>';
+}).join('')+'<button type="button" class="primary" style="width:100%;margin-top:8px" onclick="show(\'notes\')">＋ Add New Note</button>';
+}
+function noteCard(n){return '<div class="card"><h3>'+escapeHtml(n.title)+'</h3><div class="muted">'+escapeHtml(n.subject)+'</div><p>'+escapeHtml(n.body).replace(/\n/g,'<br>')+'</p><button type="button" onclick="deleteNote(\''+n.id+'\')">Delete</button></div>';}
+function saveNote(){
+var subject=document.getElementById('ns').value,title=document.getElementById('nt').value.trim(),body=document.getElementById('nb').value.trim();
+if(!title||!body){alert('Please enter note title and content.');return;}
+notes.unshift({id:String(Date.now()),subject:subject,title:title,body:body});
+persist();show('notes');
+}
+function deleteNote(id){notes=notes.filter(function(n){return n.id!==id;});persist();show(currentTab==='subjectDetail'?'subjectDetail':'notes');}
+function pickPdf(subjectName){pendingPdfSubject=subjectName||null;if(window.Android&&Android.choosePdf)Android.choosePdf();else alert('PDF picker works in the Android app.');}
+function addPdfFromAndroid(name,uri){var s=pendingPdfSubject||prompt('Subject name (optional):',selected)||selected;pendingPdfSubject=null;pdfs.unshift({name:name,uri:uri,subject:s});persist();if(currentTab==='pdfCategory'){selectedPdfCategory=s;show('pdfCategory');}else{show('pdfs');}}
+function openPdf(i){var p=pdfs[i];if(!p||!p.uri)return;if(window.Android&&Android.openPdf)Android.openPdf(p.uri);else window.open(p.uri,'_blank');}
+function removePdf(i){pdfs.splice(i,1);persist();show(currentTab==='pdfCategory'?'pdfCategory':'pdfs');}
+function searchAll(q){
+var box=document.getElementById('homeContent');if(!box)return;
+var x=q.trim().toLowerCase();
+if(!x){box.innerHTML=homeContentHtml();return;}
+var results=notes.filter(function(n){return (n.title+' '+n.body+' '+n.subject).toLowerCase().indexOf(x)>=0;});
+box.innerHTML='<h3>Search Results ('+results.length+')</h3>'+(results.length?results.map(noteCard).join(''):'<div class="card empty">No matching notes found.</div>');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function handleBack(){if(!session&&!googleUser)return 'exit';if(currentTab==='pdfCategory'){show('pdfs');return 'handled';}if(currentTab==='subjectDetail'){show('subjects');return 'handled';}if(currentTab!=='home'){show('home');return 'handled';}return 'exit';}
+function goHome(){show('home');}
+try{
+if(session||googleUser){showAppShell();}else{showAuthScreen();}
+}catch(e){
+showAuthError('Error: '+e.message);
+}
+</script></body></html>
